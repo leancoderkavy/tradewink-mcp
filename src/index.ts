@@ -47,6 +47,13 @@ import type {
   OAuthClientMetadata,
   OAuthTokens,
 } from "@modelcontextprotocol/sdk/shared/auth.js";
+import {
+  applyRequestedScope,
+  isTradeScopeError,
+  isUnauthorizedError,
+  requestedScope,
+  staleReason,
+} from "./scopes.js";
 
 const DEFAULT_ENDPOINT = "https://tradewink-mcp.fly.dev/mcp";
 const CLIENT_NAME = "Tradewink MCP Bridge";
@@ -54,6 +61,7 @@ const CLIENT_NAME = "Tradewink MCP Bridge";
 interface Config {
   endpoint: string;
   apiKey: string | null;
+  readOnly: boolean;
 }
 
 function loadConfig(): Config {
@@ -65,13 +73,16 @@ function loadConfig(): Config {
   endpoint = process.env.TRADEWINK_ENDPOINT ?? endpoint;
 
   const apiKey = process.env.TRADEWINK_API_KEY || null;
+  const readOnly =
+    process.argv.includes("--read-only") ||
+    /^(1|true)$/i.test(process.env.TRADEWINK_MCP_READ_ONLY ?? "");
   if (apiKey && !apiKey.startsWith("tw_")) {
     console.error(
       'Error: Invalid TRADEWINK_API_KEY format. Keys start with "tw_".',
     );
     process.exit(1);
   }
-  return { endpoint, apiKey };
+  return { endpoint, apiKey, readOnly };
 }
 
 // ---------------------------------------------------------------------------
@@ -126,7 +137,7 @@ class TradewinkOAuthProvider implements OAuthClientProvider {
   private _redirectUri: string;
   private pendingCode: Promise<string> | null = null;
 
-  constructor(endpoint: string) {
+  constructor(endpoint: string, private readonly readOnly: boolean) {
     this.sessionPath = sessionFilePath(endpoint);
     this.session = loadSession(this.sessionPath);
     this._redirectUri =
@@ -152,7 +163,7 @@ class TradewinkOAuthProvider implements OAuthClientProvider {
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
-      scope: "mcp",
+      scope: requestedScope(this.readOnly),
     };
   }
 
@@ -169,6 +180,10 @@ class TradewinkOAuthProvider implements OAuthClientProvider {
     return this.session.tokens;
   }
 
+  sessionState(): Pick<SessionState, "tokens" | "clientInformation"> {
+    return this.session;
+  }
+
   saveTokens(tokens: OAuthTokens): void {
     this.session.tokens = tokens;
     this.flush();
@@ -176,6 +191,13 @@ class TradewinkOAuthProvider implements OAuthClientProvider {
 
   saveCodeVerifier(verifier: string): void {
     this.session.codeVerifier = verifier;
+    this.flush();
+  }
+
+  resetSession(): void {
+    delete this.session.tokens;
+    delete this.session.clientInformation;
+    delete this.session.codeVerifier;
     this.flush();
   }
 
@@ -189,6 +211,7 @@ class TradewinkOAuthProvider implements OAuthClientProvider {
   async redirectToAuthorization(authorizationUrl: URL): Promise<void> {
     // Spawn a one-shot loopback server on the fixed redirect port, open the
     // browser to the authorize URL, and wait for the OAuth callback.
+    applyRequestedScope(authorizationUrl, requestedScope(this.readOnly));
     const redirect = new URL(this._redirectUri);
     const port = Number(redirect.port) || 33418;
 
@@ -291,7 +314,7 @@ function escapeHtml(s: string): string {
 
 async function createRemoteClient(config: Config): Promise<Client> {
   const client = new Client(
-    { name: "tradewink-mcp-bridge", version: "0.3.0" },
+    { name: "tradewink-mcp-bridge", version: "0.3.2" },
     { capabilities: {} },
   );
 
@@ -313,7 +336,13 @@ async function createRemoteClient(config: Config): Promise<Client> {
   //  - Read tokens from the provider and try them first
   //  - Refresh with refresh_token if access is expired
   //  - Fall back to redirectToAuthorization() for a full sign-in
-  const provider = new TradewinkOAuthProvider(config.endpoint);
+  const provider = new TradewinkOAuthProvider(config.endpoint, config.readOnly);
+  if (staleReason(provider.sessionState(), config.readOnly)) {
+    console.error(
+      "\nCached Tradewink sign-in only has legacy/read scope. Tradewink MCP trading now requires mcp:trade; legacy mcp is read-only from Dec 1 2026.\nClearing the cached session and opening the browser to re-authorize once.\nPass --read-only to keep read-only access without re-consent.\n",
+    );
+    provider.resetSession();
+  }
   const transport = new StreamableHTTPClientTransport(
     new URL(config.endpoint),
     { authProvider: provider },
@@ -325,10 +354,19 @@ async function createRemoteClient(config: Config): Promise<Client> {
   } catch (err) {
     // The SDK throws UnauthorizedError when it needs an interactive flow. We
     // wait for the loopback callback and finish the exchange, then retry.
-    const name = err instanceof Error ? err.name : "";
-    if (name !== "UnauthorizedError") throw err;
+    // SDK >= 1.32 does not set `name` on UnauthorizedError, so check the class
+    // first (the name check alone made the interactive flow unreachable).
+    if (!isUnauthorizedError(err)) throw err;
 
-    const code = await provider.waitForCode();
+    let code: string;
+    try {
+      code = await provider.waitForCode();
+    } catch (waitError) {
+      console.error(
+        "No trading access was granted. Re-run to retry, or use --read-only for read-only access.",
+      );
+      throw waitError;
+    }
     await transport.finishAuth(code);
 
     // Re-connect with fresh tokens
@@ -365,7 +403,7 @@ async function main() {
   ]);
 
   const server = new Server(
-    { name: "tradewink", version: "0.3.0" },
+    { name: "tradewink", version: "0.3.2" },
     {
       capabilities: {
         tools: remoteTools.tools.length > 0 ? {} : undefined,
@@ -384,6 +422,14 @@ async function main() {
       name: request.params.name,
       arguments: request.params.arguments,
     });
+    if (isTradeScopeError(result as Parameters<typeof isTradeScopeError>[0])) {
+      // The SDK's callTool return type is a union, so preserve it and only
+      // append to content after the pure helper has validated its shape.
+      (result as { content: unknown[] }).content.push({
+        type: "text",
+        text: "Trading requires the mcp:trade scope. Restart the Tradewink MCP bridge: it will detect the old sign-in and open the browser once to re-authorize with mcp:trade (or delete ~/.tradewink/mcp/*.json and restart).",
+      });
+    }
     return result;
   });
 

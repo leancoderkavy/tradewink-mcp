@@ -64,7 +64,11 @@ assert(pkg.bin["tradewink-mcp"] === "bin/cli.cjs", "bin.tradewink-mcp → bin/cl
 assert(pkg.bin["tradewink-mcp-setup"] === "bin/setup.cjs", "bin.tradewink-mcp-setup → bin/setup.cjs");
 assert(pkg.type === "module", 'type is "module"');
 assert(pkg.publishConfig?.access === "public", "publishConfig.access is public");
-assert(!pkg.repository, "no repository field (private repo)");
+assert(
+  pkg.repository?.url?.includes("leancoderkavy/tradewink-mcp"),
+  "repository URL points to leancoderkavy/tradewink-mcp",
+);
+assert(pkg.version === "0.3.2", "package version is 0.3.2");
 assert(pkg.files.includes("dist"), 'files includes "dist"');
 assert(pkg.files.includes("bin"), 'files includes "bin"');
 

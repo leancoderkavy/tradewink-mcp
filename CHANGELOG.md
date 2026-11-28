@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 (unreleased, HOLD-PUBLISH)
+
+- Request `mcp:read mcp:trade` rather than the legacy `mcp` scope (KAV-750), including an explicit authorize-URL scope rewrite.
+- Detect stale legacy/read-only cached sessions and re-consent once; use `--read-only` for read-only access without re-consent.
+- Fix the interactive sign-in flow being unreachable with MCP SDK 1.32: `UnauthorizedError` has no `name`, so the bridge now matches the class (`instanceof`). Without this, first sign-in and re-consent failed with `Unauthorized`.
+- Add a runtime hint when a tool call is denied because `mcp:trade` is missing.
+- Includes the unpublished 0.3.1 changes (`mcpName`, Alpaca positioning) plus KAV-245 (OAuth state check) and KAV-241 (SDK/audit bump), already on main.
+- **Upgrade:** reinstall/re-authenticate once with `npx @tradewink/mcp@latest`; the browser opens once to grant the new scope.
+
 ## 0.3.1 (unreleased, HOLD-PUBLISH)
 
 - Add `mcpName: io.github.leancoderkavy/tradewink` so the Official MCP Registry can verify the npm package (KAV-91).
