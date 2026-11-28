@@ -1,8 +1,10 @@
 # @tradewink/mcp
 
-Connect any LLM to [Tradewink](https://tradewink.com) signals and analysis via the [Model Context Protocol](https://modelcontextprotocol.io), then pair it with Alpaca for agent-driven execution.
+Connect your AI assistant to [Tradewink](https://tradewink.com) research and paper trading for US stocks and ETFs via the [Model Context Protocol](https://modelcontextprotocol.io).
 
-Get real-time quotes, manage your portfolio, execute trades, run AI analysis, and more — all from your AI assistant.
+Review your paper portfolio and watchlist, place paper orders you confirm, run AI analysis, and more — all from your AI assistant.
+
+> Public Tradewink plans are paper trading only. Tools return general research, not personalized investment advice. Trading involves substantial risk of loss.
 
 ## Quick Start
 
@@ -61,10 +63,7 @@ Add to your VS Code settings (`.vscode/settings.json` or global settings):
     "servers": {
       "tradewink": {
         "command": "npx",
-        "args": ["-y", "@tradewink/mcp"],
-        "env": {
-          "TRADEWINK_API_KEY": "tw_your_key_here"
-        }
+        "args": ["-y", "@tradewink/mcp"]
       }
     }
   }
@@ -128,71 +127,31 @@ npx @tradewink/mcp
 
 Ask your AI assistant things like:
 
-- "What's my account balance?"
-- "Show me my open positions"
-- "Get a quote for AAPL"
-- "What are today's top market movers?"
-- "Analyze NVDA with AI"
+- "What's my paper account balance?"
+- "Show me my open paper positions"
+- "Show the chart patterns available for NVDA"
 - "Add TSLA to my watchlist"
 - "What are my active trading strategies?"
-- "Show my trade history for the past week"
-
-## Tradewink Signals + Alpaca Execution
-
-Use `tradewink-mcp` as the signal and research layer for your agent, and the [official Alpaca MCP server](https://github.com/alpacahq/alpaca-mcp-server) as the execution layer. This keeps Tradewink's market context, screeners, technical analysis, and AI insights separate from the broker tools that place orders.
-
-This is an integration pattern: no Alpaca order-execution code is added to `tradewink-mcp`.
-
-Add both servers to the same Claude Desktop or Cursor MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "tradewink": {
-      "command": "npx",
-      "args": ["-y", "@tradewink/mcp"]
-    },
-    "alpaca": {
-      "command": "uvx",
-      "args": ["alpaca-mcp-server"],
-      "env": {
-        "ALPACA_API_KEY": "your_paper_api_key",
-        "ALPACA_SECRET_KEY": "your_paper_secret_key",
-        "ALPACA_PAPER_TRADE": "true"
-      }
-    }
-  }
-}
-```
-
-The official Alpaca server uses `uvx` and defaults to paper trading; the explicit `ALPACA_PAPER_TRADE` setting above makes the safety boundary visible. Create paper keys in Alpaca's dashboard and keep credentials in your local MCP client configuration. See the [Alpaca MCP setup and configuration docs](https://github.com/alpacahq/alpaca-mcp-server#setup).
-
-### Example agent workflow
-
-Ask the agent to:
-
-1. Get a Tradewink signal, such as market movers plus `get_technical_analysis` or `analyze_ticker` for `AAPL`.
-2. Check the current quote and paper-account buying power, define a maximum loss/risk budget, and size the position from that budget rather than blindly copying a signal.
-3. If the thesis and sizing pass review, place a paper order with Alpaca's `place_stock_order`, then report the order details and risk controls.
-
-For example: “Use Tradewink to find a bullish AAPL setup, explain the signal and invalidation level, size it to no more than 1% of my paper account, and—only after I confirm—place the corresponding paper order through Alpaca.”
-
-Tradewink signals are informational and may be incomplete, delayed, or wrong. Trading involves substantial risk, including loss of principal; an agent can misunderstand data or instructions. Review every signal, size, and order yourself, and do not switch `ALPACA_PAPER_TRADE` to `false` until you understand and accept the risks.
+- "Show my paper trades from the past week"
 
 ## Available Tools
+
+The hosted server lists the following tools. Availability depends on the service and your account.
 
 | Category | Tools |
 |----------|-------|
 | **Account** | `get_account`, `get_positions`, `get_portfolio_live` |
 | **Watchlist** | `get_watchlist`, `add_to_watchlist`, `remove_from_watchlist` |
-| **Market Data** | `get_quote`, `batch_quote`, `get_historical`, `get_news`, `get_analyst_ratings`, `get_earnings`, `get_technical_analysis` |
-| **Screener** | `get_market_movers`, `get_screener_results` |
-| **Trading** | `place_order`, `close_position`, `get_open_orders`, `cancel_order` |
-| **Strategies** | `get_strategies`, `get_strategy`, `get_exit_strategies`, `get_sell_confidence` |
+| **Research** | `get_technical_analysis`, `get_chart_patterns` (beta, read-only), `backtest_reality_check` (your own returns, read-only) |
+| **Market data, news and vendor-fed analysis (currently unavailable)** | `get_quote`, `batch_quote`, `get_historical`, `get_market_movers`, `get_screener_results`, `get_news`, `get_analyst_ratings`, `get_earnings`, `analyze_ticker`, `get_insights` |
+| **Trading (paper accounts)** | `place_order`, `close_position`, `get_open_orders`, `cancel_order` |
+| **Strategies & Agent** | `get_strategies`, `get_strategy`, `get_exit_strategies`, `get_sell_confidence`, `get_alerts`, `get_market_status`, `get_agent_workspace` |
 | **Trade History** | `get_trades`, `get_trade_analytics`, `get_trade_executions`, `get_audit_log` |
-| **AI Analysis** | `ask_ai`, `analyze_ticker`, `get_insights` |
+| **AI Analysis** | `ask_ai` |
 | **Preferences** | `get_preferences`, `list_preference_options`, `update_preference`, `reset_preference` |
 | **Scheduling** | `schedule_analysis`, `list_scheduled_jobs`, `cancel_scheduled_job` |
+
+The hosted server does not currently serve raw quotes, price history, market movers, screener results, news, analyst ratings or earnings data. `analyze_ticker` and `get_insights` are built from that data, so they are unavailable too. Those ten tools stay registered so existing clients keep working, but they return an "unavailable" status. Strategy, exit-plan, sell-confidence, portfolio and order-preview tools still answer; their quote fields are empty and the response carries `raw_prices_withheld: true`. Chart patterns are returned without key levels. Order tools are for paper accounts, and every order needs your confirmation.
 
 ## Configuration
 
@@ -215,7 +174,7 @@ Set `TRADEWINK_API_KEY=tw_...` to skip OAuth and use a manual key (e.g. for CI, 
 
 ### Upgrading to 0.3.2 / `mcp:trade` scope
 
-Trading with the legacy `mcp` OAuth scope ends on 2026-12-01. Upgrade with `npx @tradewink/mcp@latest` and re-authenticate once when the browser opens. If needed, delete `~/.tradewink/mcp/*.json` and run it again. For research-only use, pass `--read-only` (or set `TRADEWINK_MCP_READ_ONLY=1`) to request only `mcp:read`.
+Version 0.3.2 requests the new OAuth scopes. After you install a release containing that change, the bridge prompts for fresh consent when your saved session lacks the required scope. For research-only use, pass `--read-only` or set `TRADEWINK_MCP_READ_ONLY=1`.
 
 ## How It Works
 
