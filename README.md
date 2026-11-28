@@ -213,6 +213,10 @@ OAuth 2.1 is the default. On first run a browser window opens to `tradewink.com/
 
 Set `TRADEWINK_API_KEY=tw_...` to skip OAuth and use a manual key (e.g. for CI, sandboxes, or pinned long-lived access).
 
+### Upgrading to 0.3.2 / `mcp:trade` scope
+
+Trading with the legacy `mcp` OAuth scope ends on 2026-12-01. Upgrade with `npx @tradewink/mcp@latest` and re-authenticate once when the browser opens. If needed, delete `~/.tradewink/mcp/*.json` and run it again. For research-only use, pass `--read-only` (or set `TRADEWINK_MCP_READ_ONLY=1`) to request only `mcp:read`.
+
 ## How It Works
 
 This package runs a local MCP server over stdio and proxies every tool/resource call to the remote Tradewink MCP server over HTTPS. OAuth tokens are minted per-device and scoped to your account.
