@@ -1,0 +1,1020 @@
+[
+  {
+    "description": "Read the same paper/live stock-scan eligibility and monitored stock session as the built-in agent. Shows actual broker gates; not a complete broker portfolio. Does not change settings or submit orders.",
+    "inputSchema": {
+      "properties": {
+        "mode": {
+          "default": "paper",
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "title": "get_agent_workspaceArguments",
+      "type": "object"
+    },
+    "name": "get_agent_workspace",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_agent_workspaceDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get account information including balance, buying power, equity, and day P&L. Requires a connected broker.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_accountArguments",
+      "type": "object"
+    },
+    "name": "get_account",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_accountDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get all open positions with current market values and unrealized P&L.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_positionsArguments",
+      "type": "object"
+    },
+    "name": "get_positions",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_positionsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get live portfolio with current prices, unrealized P&L per position, and total portfolio value. Each position's current price and percent change are withheld while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_portfolio_liveArguments",
+      "type": "object"
+    },
+    "name": "get_portfolio_live",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_portfolio_liveDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get the user's watchlist of tracked tickers.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_watchlistArguments",
+      "type": "object"
+    },
+    "name": "get_watchlist",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_watchlistDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Add one or more tickers to the user's watchlist. Tickers should be uppercase stock symbols like AAPL, TSLA, MSFT.",
+    "inputSchema": {
+      "properties": {
+        "tickers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tickers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tickers"
+      ],
+      "title": "add_to_watchlistArguments",
+      "type": "object"
+    },
+    "name": "add_to_watchlist",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "add_to_watchlistDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Remove a ticker from the user's watchlist.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "remove_from_watchlistArguments",
+      "type": "object"
+    },
+    "name": "remove_from_watchlist",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "remove_from_watchlistDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get a real-time quote for a stock ticker including price, volume, change, and bid/ask. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_quoteArguments",
+      "type": "object"
+    },
+    "name": "get_quote",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_quoteDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get historical OHLCV (Open, High, Low, Close, Volume) data for a ticker. Supported periods: 1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "period": {
+          "default": "1mo",
+          "title": "Period",
+          "type": "string"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_historicalArguments",
+      "type": "object"
+    },
+    "name": "get_historical",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_historicalDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get recent news articles for a stock from Finnhub. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_newsArguments",
+      "type": "object"
+    },
+    "name": "get_news",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_newsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get analyst consensus ratings, price targets, and recommendations for a stock. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_analyst_ratingsArguments",
+      "type": "object"
+    },
+    "name": "get_analyst_ratings",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_analyst_ratingsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get upcoming earnings date, EPS estimates, and historical earnings data for a stock. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_earningsArguments",
+      "type": "object"
+    },
+    "name": "get_earnings",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_earningsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get technical indicator analysis for a stock including RSI, MACD, Bollinger Bands, moving averages, support/resistance levels, and more.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_technical_analysisArguments",
+      "type": "object"
+    },
+    "name": "get_technical_analysis",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_technical_analysisDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Beta: scan a ticker's daily bars for classical chart patterns (double top/bottom, head and shoulders, triangle, flag, cup and handle, rounding bottom, wedge) and candlestick patterns. Read-only rule-based detection with direction, heuristic confidence and key levels; a detected pattern is not a forecast. Periods: 1d, 5d, 1mo, 3mo, 6mo (default), 1y, 2y, 5y. Key levels are withheld while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "period": {
+          "default": "6mo",
+          "title": "Period",
+          "type": "string"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "get_chart_patternsArguments",
+      "type": "object"
+    },
+    "name": "get_chart_patterns",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_chart_patternsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get today's top market movers \u2014 S&P 500 gainers/losers and day trade candidates ranked by volume, volatility, and momentum. Great for finding what's moving in the market right now. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "max_results": {
+          "default": 20,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "title": "get_market_moversArguments",
+      "type": "object"
+    },
+    "name": "get_market_movers",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_market_moversDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get real-time quotes for multiple tickers at once. More efficient than calling get_quote individually. Returns price, change, volume for each ticker. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "tickers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tickers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tickers"
+      ],
+      "title": "batch_quoteArguments",
+      "type": "object"
+    },
+    "name": "batch_quote",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "batch_quoteDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Run a Finviz stock screener with custom signals. Signals: ta_topgainers (top gainers), ta_toplosers (top losers), ta_mostvolatile (most volatile), ta_mostactive (most active), ta_unusualvolume (unusual volume), ta_oversold (oversold RSI), ta_overbought (overbought RSI), ta_newhigh (new 52w high), ta_newlow (new 52w low). Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "max_results": {
+          "default": 15,
+          "title": "Max Results",
+          "type": "integer"
+        },
+        "signal": {
+          "default": "ta_topgainers",
+          "title": "Signal",
+          "type": "string"
+        }
+      },
+      "title": "get_screener_resultsArguments",
+      "type": "object"
+    },
+    "name": "get_screener_results",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_screener_resultsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get active trading strategies. Optionally filter by ticker. Shows entry/exit prices, signals, confidence, and strategy type. The entry price is withheld while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticker"
+        }
+      },
+      "title": "get_strategiesArguments",
+      "type": "object"
+    },
+    "name": "get_strategies",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_strategiesDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get details of a specific strategy by its ID. The entry price is withheld while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "strategy_id": {
+          "title": "Strategy Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "strategy_id"
+      ],
+      "title": "get_strategyArguments",
+      "type": "object"
+    },
+    "name": "get_strategy",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_strategyDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get active exit strategies including trailing stops, targets, and time-based exits. Optionally filter by ticker. The current price and high-water mark are withheld while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticker"
+        }
+      },
+      "title": "get_exit_strategiesArguments",
+      "type": "object"
+    },
+    "name": "get_exit_strategies",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_exit_strategiesDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get AI-generated sell confidence assessments for held positions. The current price is withheld while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticker"
+        }
+      },
+      "title": "get_sell_confidenceArguments",
+      "type": "object"
+    },
+    "name": "get_sell_confidence",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_sell_confidenceDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get recent trading alerts and notifications.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 20,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "get_alertsArguments",
+      "type": "object"
+    },
+    "name": "get_alerts",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_alertsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get recent autonomous agent thinking insights and market observations. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 10,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "get_insightsArguments",
+      "type": "object"
+    },
+    "name": "get_insights",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_insightsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Check if the stock market is currently open or closed, and when it next opens/closes.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_market_statusArguments",
+      "type": "object"
+    },
+    "name": "get_market_status",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_market_statusDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get trade journal entries showing past trades with entry/exit prices, P&L, strategy used, and exit reason.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "get_tradesArguments",
+      "type": "object"
+    },
+    "name": "get_trades",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_tradesDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get trade performance analytics including total P&L, win rate, average win/loss, profit factor, and per-trade breakdown.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_trade_analyticsArguments",
+      "type": "object"
+    },
+    "name": "get_trade_analytics",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_trade_analyticsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Educational overfitting diagnostics for a backtest return series you supply. Pass simple per-period returns as fractions (0.01 = 1%), one per period such as one per day (days, not trades, are the sample), 30-20000 values, and the honest number of configurations you tried (n_trials). Returns the Sharpe ratio, Probabilistic and Deflated Sharpe Ratio, minimum track record length, the Sharpe and total return with the best 1, 2 and 5 periods removed, Sharpe under a base and a stressed per-period cost, and, when you pass the grid of Sharpe values from your parameter search, whether the best cell is an isolated peak. It also reports time under water on the net returns (the longest run of consecutive periods below a previous equity high, whether the series ends underwater, and the maximum drawdown). Pass live_periods, the number of live or forward periods observed so far: when that is shorter than the longest underwater run, the live sample is only an execution check (fills, costs, slippage), not a performance read. It removes the best contiguous episode (episode_periods, default 5, a trading week of daily data) and reports the Sharpe, total return and share of the gain without it, and splits the series into consecutive blocks of periods_per_year with per-block Sharpe and total return, the fraction of positive blocks and the worst block. It also reports the break-even cost: the constant cost per period (per trade, if you pass per-trade returns) at which the average net return is zero and the profit factor is 1.0, defined as max(0, mean return), plus that cost as a multiple of your base cost. Fixing this threshold before paper trading gives realised fills something to be compared against; an edge_within_cost_noise warning means it sits below the stressed cost or below 2x the base cost. Named warnings flag common signs of an overfit or fragile backtest. Read-only; fetches no market data. It describes the supplied numbers only: it does not predict future results and is not investment advice.",
+    "inputSchema": {
+      "properties": {
+        "cost_per_period": {
+          "default": 0.0,
+          "title": "Cost Per Period",
+          "type": "number"
+        },
+        "episode_periods": {
+          "default": 5,
+          "title": "Episode Periods",
+          "type": "integer"
+        },
+        "live_periods": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Live Periods"
+        },
+        "n_trials": {
+          "title": "N Trials",
+          "type": "integer"
+        },
+        "param_grid_sharpes": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param Grid Sharpes"
+        },
+        "periods_per_year": {
+          "default": 252,
+          "title": "Periods Per Year",
+          "type": "integer"
+        },
+        "returns": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Returns",
+          "type": "array"
+        },
+        "stress_cost_per_period": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stress Cost Per Period"
+        }
+      },
+      "required": [
+        "returns",
+        "n_trials"
+      ],
+      "title": "backtest_reality_checkArguments",
+      "type": "object"
+    },
+    "name": "backtest_reality_check",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "backtest_reality_checkDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Place a stock order. By default returns a PREVIEW only \u2014 the order is NOT submitted until you set confirm=true. Always show the preview to the user and ask for confirmation before setting confirm=true.\n\nSupported order types: market, limit, stop, stop_limit.\nSides: buy, sell.\nLive brokerage accounts are blocked by default; paper accounts work normally.",
+    "inputSchema": {
+      "properties": {
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        },
+        "limit_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Price"
+        },
+        "order_type": {
+          "default": "market",
+          "title": "Order Type",
+          "type": "string"
+        },
+        "quantity": {
+          "title": "Quantity",
+          "type": "number"
+        },
+        "side": {
+          "title": "Side",
+          "type": "string"
+        },
+        "stop_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Price"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker",
+        "side",
+        "quantity"
+      ],
+      "title": "place_orderArguments",
+      "type": "object"
+    },
+    "name": "place_order",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "place_orderDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Close an open position by selling all shares. Returns a PREVIEW by default \u2014 set confirm=true to execute. Live brokerage accounts are blocked by default; paper accounts work normally.",
+    "inputSchema": {
+      "properties": {
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "close_positionArguments",
+      "type": "object"
+    },
+    "name": "close_position",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "close_positionDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get all pending/open orders.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_open_ordersArguments",
+      "type": "object"
+    },
+    "name": "get_open_orders",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_open_ordersDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Cancel a pending order by its order ID. Live brokerage accounts are blocked by default; paper accounts work normally.",
+    "inputSchema": {
+      "properties": {
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "title": "cancel_orderArguments",
+      "type": "object"
+    },
+    "name": "cancel_order",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "cancel_orderDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get the user's current trading preferences including risk settings, position sizing, strategy filters, and trading mode.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_preferencesArguments",
+      "type": "object"
+    },
+    "name": "get_preferences",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_preferencesDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "List all configurable trading preferences with their types, allowed values, ranges, and descriptions.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_preference_optionsArguments",
+      "type": "object"
+    },
+    "name": "list_preference_options",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "list_preference_optionsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Update a single trading preference. Use list_preference_options first to see available keys, types, and allowed values.",
+    "inputSchema": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "title": "update_preferenceArguments",
+      "type": "object"
+    },
+    "name": "update_preference",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "update_preferenceDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Reset a trading preference back to its default value.",
+    "inputSchema": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "reset_preferenceArguments",
+      "type": "object"
+    },
+    "name": "reset_preference",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "reset_preferenceDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Ask the Tradewink AI engine a natural language question about a stock, the market, or a trading strategy. An optional ticker adds technical data, plus the current quote only while raw market data redistribution is turned on; this tool does not load your portfolio or news.",
+    "inputSchema": {
+      "properties": {
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "ticker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticker"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "ask_aiArguments",
+      "type": "object"
+    },
+    "name": "ask_ai",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "ask_aiDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Run a comprehensive AI analysis on a specific stock. Includes technical indicators, recent news sentiment, strategy signals, and an AI-generated buy/sell/hold recommendation with confidence score. Returns status 'unavailable' while raw market data redistribution is turned off.",
+    "inputSchema": {
+      "properties": {
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker"
+      ],
+      "title": "analyze_tickerArguments",
+      "type": "object"
+    },
+    "name": "analyze_ticker",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "analyze_tickerDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Schedule a one-shot or recurring analysis task. Examples:\n- 'in 30 minutes' \u2014 run once, 30 min from now\n- 'at 14:30' \u2014 run once today at 2:30 PM ET\n- 'every day at 9:30' \u2014 recurring daily\n- 'every monday at 16:00' \u2014 recurring weekly\n- 'market open' \u2014 at market open\n- 'market close' \u2014 at market close\n\nActions: analyze (ticker analysis), scan (screener scan), briefing (market briefing), remind (reminder).",
+    "inputSchema": {
+      "properties": {
+        "action": {
+          "default": "analyze",
+          "title": "Action",
+          "type": "string"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "schedule": {
+          "title": "Schedule",
+          "type": "string"
+        },
+        "ticker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticker"
+        }
+      },
+      "required": [
+        "schedule"
+      ],
+      "title": "schedule_analysisArguments",
+      "type": "object"
+    },
+    "name": "schedule_analysis",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "schedule_analysisDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "List all scheduled analysis and reminder jobs for the user.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_scheduled_jobsArguments",
+      "type": "object"
+    },
+    "name": "list_scheduled_jobs",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "list_scheduled_jobsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Cancel a scheduled analysis or reminder job by its ID.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "cancel_scheduled_jobArguments",
+      "type": "object"
+    },
+    "name": "cancel_scheduled_job",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "cancel_scheduled_jobDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get recent trade execution history showing order fills, prices, latency, success/failure, and whether it was paper or live.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 30,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "get_trade_executionsArguments",
+      "type": "object"
+    },
+    "name": "get_trade_executions",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_trade_executionsDictOutput",
+      "type": "object"
+    }
+  },
+  {
+    "description": "Get recent account audit log \u2014 trade events, order placements, settings changes, and system actions. Useful for debugging or reviewing what happened.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 30,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "get_audit_logArguments",
+      "type": "object"
+    },
+    "name": "get_audit_log",
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_audit_logDictOutput",
+      "type": "object"
+    }
+  }
+]

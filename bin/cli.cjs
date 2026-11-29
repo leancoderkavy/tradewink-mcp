@@ -1,2 +1,4 @@
 #!/usr/bin/env node
-import("../dist/index.js");
+const { warnIfUnsupportedNode } = require("./check-node.cjs");
+warnIfUnsupportedNode("tradewink-mcp");
+require("../dist/bridge.cjs");

@@ -53,14 +53,14 @@ function commandExists(cmd: string): boolean {
 // MCP config snippet
 // ---------------------------------------------------------------------------
 
-function mcpServerConfig(apiKey: string | null) {
+function mcpServerConfig(apiKey: string | null, session = "manual") {
   const config: {
     command: string;
     args: string[];
     env?: Record<string, string>;
   } = {
     command: "npx",
-    args: ["-y", "@tradewink/mcp"],
+    args: ["-y", "@tradewink/mcp", "--session", session],
   };
   if (apiKey) {
     config.env = { TRADEWINK_API_KEY: apiKey };
@@ -109,7 +109,7 @@ function mergeJsonConfig(
     return true;
   }
 
-  current[serverKey] = mcpServerConfig(apiKey);
+  current[serverKey] = mcpServerConfig(apiKey, filePath.includes(".cursor") ? "cursor" : filePath.includes(".codeium") ? "windsurf" : filePath.includes("Claude") ? "claude-desktop" : "vscode");
 
   const dir = filePath.substring(0, filePath.lastIndexOf("/"));
   if (!existsSync(dir)) {
@@ -129,7 +129,7 @@ const clients: Client[] = [
       try {
         const envFlag = apiKey ? `-e TRADEWINK_API_KEY=${apiKey} ` : "";
         execSync(
-          `claude mcp add tradewink ${envFlag}-- npx -y @tradewink/mcp`,
+          `claude mcp add tradewink ${envFlag}-- npx -y @tradewink/mcp --session claude-code`,
           { stdio: "ignore" },
         );
         console.log(green("  Added via: claude mcp add tradewink"));
@@ -205,7 +205,7 @@ const clients: Client[] = [
     detect: () => commandExists("codex"),
     install: (apiKey) => {
       try {
-        execSync(`codex mcp add tradewink -- npx -y @tradewink/mcp`, {
+        execSync(`codex mcp add tradewink -- npx -y @tradewink/mcp --session codex`, {
           stdio: "ignore",
           env: apiKey
             ? { ...process.env, TRADEWINK_API_KEY: apiKey }
@@ -243,7 +243,7 @@ async function main() {
   } else {
     console.log(
       dim(
-        "  Using OAuth — on first run a browser will open to authorize your account.\n  (Set TRADEWINK_API_KEY=tw_... to use a manual key instead.)\n",
+        "  Using OAuth — the first time you use a Tradewink tool, a browser opens to authorize your account.\n  (Set TRADEWINK_API_KEY=tw_... to use a manual key instead.)\n",
       ),
     );
     const useKey = (await ask("  Use a manual API key instead? [y/N]: "))

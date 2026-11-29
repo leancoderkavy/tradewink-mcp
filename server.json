@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.leancoderkavy/tradewink",
+  "title": "Tradewink",
+  "description": "Research US stocks and ETFs and prepare paper orders you confirm. OAuth sign-in, no API key.",
+  "repository": {
+    "url": "https://github.com/leancoderkavy/tradewink-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://tradewink.com/mcp",
+  "version": "0.3.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@tradewink/mcp",
+      "version": "0.3.3",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TRADEWINK_API_KEY",
+          "description": "Optional long-lived token for CI or a headless machine. Leave unset to sign in with OAuth in your browser.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://tradewink-mcp.fly.dev/mcp"
+    }
+  ]
+}

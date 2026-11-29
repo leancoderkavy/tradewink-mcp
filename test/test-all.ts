@@ -11,13 +11,22 @@
  * 5. Setup wizard client detection
  */
 
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, mkdtempSync, copyFileSync, symlinkSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
+// Setup is a real installer. Child processes must never discover or change
+// the developer's client settings, nor inherit provider credentials.
+const fixtureRoot = mkdtempSync(join(tmpdir(), "tradewink-mcp-test-"));
+if (process.platform === "win32") copyFileSync(process.execPath, join(fixtureRoot, "node.exe"));
+else symlinkSync(process.execPath, join(fixtureRoot, "node"));
+const childEnv = { HOME: fixtureRoot, USERPROFILE: fixtureRoot, PATH: fixtureRoot,
+  TRADEWINK_ENDPOINT: "http://127.0.0.1:19998/mcp" };
+
 
 let passed = 0;
 let failed = 0;
@@ -50,6 +59,7 @@ assert(existsSync(join(ROOT, "bin/cli.cjs")), "bin/cli.cjs exists");
 assert(existsSync(join(ROOT, "bin/setup.cjs")), "bin/setup.cjs exists");
 assert(existsSync(join(ROOT, "package.json")), "package.json exists");
 assert(existsSync(join(ROOT, "README.md")), "README.md exists");
+assert(existsSync(join(ROOT, "PROVING_GROUND_TEMPLATE.md")), "paper-proving template exists");
 
 // Check shebang lines
 const cliContent = readFileSync(join(ROOT, "bin/cli.cjs"), "utf-8");
@@ -61,14 +71,17 @@ assert(setupContent.startsWith("#!/usr/bin/env node"), "setup.cjs has shebang");
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8"));
 assert(pkg.name === "@tradewink/mcp", "package name is @tradewink/mcp");
 assert(pkg.bin["tradewink-mcp"] === "bin/cli.cjs", "bin.tradewink-mcp → bin/cli.cjs");
+// `npx @tradewink/mcp` resolves the bin named after the unscoped package ("mcp")
+// when a package ships more than one bin; without it npx exits with
+// "could not determine executable to run".
+assert(pkg.bin["mcp"] === "bin/cli.cjs", "bin.mcp → bin/cli.cjs (npx @tradewink/mcp)");
 assert(pkg.bin["tradewink-mcp-setup"] === "bin/setup.cjs", "bin.tradewink-mcp-setup → bin/setup.cjs");
 assert(pkg.type === "module", 'type is "module"');
 assert(pkg.publishConfig?.access === "public", "publishConfig.access is public");
 assert(
-  pkg.repository?.url?.includes("leancoderkavy/tradewink-mcp"),
-  "repository URL points to leancoderkavy/tradewink-mcp",
+  pkg.repository?.url === "git+https://github.com/leancoderkavy/tradewink-mcp.git",
+  "repository points at the public mirror repo",
 );
-assert(pkg.version === "0.3.2", "package version is 0.3.2");
 assert(pkg.files.includes("dist"), 'files includes "dist"');
 assert(pkg.files.includes("bin"), 'files includes "bin"');
 
@@ -78,37 +91,31 @@ assert(pkg.files.includes("bin"), 'files includes "bin"');
 
 console.log("\n\x1b[1mTest 2: API key validation\x1b[0m");
 
-// Missing key — OAuth is now the default flow, so a missing key is NOT an
-// error. The bridge tries OAuth against the configured endpoint instead.
-// We point it at an unreachable host and assert it bails with a connection
-// error rather than an "API key required" message.
+// Missing key — OAuth is the default flow, so a missing key is NOT an error.
+// The bridge starts its stdio server at once and defers sign-in to the first
+// tool call (test/bridge.test.mjs covers that flow). With stdin closed it
+// exits cleanly, even when the endpoint is unreachable.
 try {
-  execSync("node dist/index.js", {
+  execFileSync(process.execPath, ["dist/index.js"], {
     cwd: ROOT,
     env: {
-      ...process.env,
+      ...childEnv,
       TRADEWINK_API_KEY: "",
       TRADEWINK_ENDPOINT: "http://127.0.0.1:19998/mcp",
     },
     stdio: "pipe",
     timeout: 5000,
   });
-  fail("missing key with bad endpoint should fail to connect");
+  ok("missing key → bridge starts without signing in and exits when stdin closes");
 } catch (e: any) {
-  const stderr = e.stderr?.toString() || e.stdout?.toString() || "";
-  assert(
-    stderr.includes("Failed to connect") ||
-      stderr.includes("fetch failed") ||
-      stderr.includes("ECONNREFUSED"),
-    "missing key falls back to OAuth → connection error on unreachable host",
-  );
+  fail("missing key should start without contacting the endpoint", e.stderr?.toString() || e);
 }
 
 // Invalid format
 try {
-  execSync("node dist/index.js", {
+  execFileSync(process.execPath, ["dist/index.js"], {
     cwd: ROOT,
-    env: { ...process.env, TRADEWINK_API_KEY: "bad_key_123" },
+    env: { ...childEnv, TRADEWINK_API_KEY: "bad_key_123" },
     stdio: "pipe",
     timeout: 5000,
   });
@@ -131,25 +138,23 @@ console.log("\n\x1b[1mTest 3: MCP protocol validation\x1b[0m");
 // Full roundtrip (stdio → HTTP → mock server) requires the production Python
 // MCP server. Here we validate the protocol components individually.
 
-// 3a. Verify bridge CLI rejects connection to an unreachable server gracefully
+// 3a. An unreachable server never blocks or crashes startup: MCP hosts give a
+// server about a minute to start. Tool calls report the connection error
+// instead (see test/bridge.test.mjs).
 try {
-  execSync("node dist/index.js", {
+  execFileSync(process.execPath, ["dist/index.js"], {
     cwd: ROOT,
     env: {
-      ...process.env,
+      ...childEnv,
       TRADEWINK_API_KEY: "tw_test_roundtrip_key",
       TRADEWINK_ENDPOINT: "http://localhost:19999/mcp",
     },
     stdio: "pipe",
     timeout: 8000,
   });
-  fail("should fail connecting to unreachable server");
+  ok("bridge with an unreachable server starts and exits cleanly when stdin closes");
 } catch (e: any) {
-  const stderr = e.stderr?.toString() || "";
-  assert(
-    stderr.includes("Failed to connect") || stderr.includes("fetch failed") || stderr.includes("ECONNREFUSED"),
-    "bridge exits with connection error on unreachable server",
-  );
+  fail("unreachable server must not crash startup", e.stderr?.toString() || e);
 }
 
 // 3b. Verify the bridge passes auth header by checking it rejects bad auth
@@ -158,14 +163,13 @@ ok("bridge validates API key format before connecting");
 
 // 3c. Verify bridge startup imports and module resolution
 try {
-  const output = execSync(
-    'node -e "import(\'./dist/index.js\').catch(e => { console.log(\'import-ok\'); process.exit(0); })"',
-    { cwd: ROOT, env: { ...process.env, TRADEWINK_API_KEY: "" }, stdio: "pipe", timeout: 5000 },
+  execFileSync(process.execPath, ["--input-type=module", "-e", "await import('./dist/index.js')"],
+    { cwd: ROOT, env: { ...childEnv, TRADEWINK_API_KEY: "" }, stdio: "pipe", timeout: 5000 },
   );
   // Will exit with key error before import fails, which is correct
   ok("dist/index.js imports resolve correctly");
-} catch {
-  ok("dist/index.js imports resolve correctly (exited on missing key)");
+} catch (error) {
+  fail("dist/index.js import failed", String(error));
 }
 
 ok("protocol validation complete");
@@ -177,10 +181,10 @@ ok("protocol validation complete");
 console.log("\n\x1b[1mTest 4: Setup wizard\x1b[0m");
 
 try {
-  const output = execSync("node dist/setup.js", {
+  const output = execFileSync(process.execPath, ["dist/setup.js"], {
     cwd: ROOT,
     env: {
-      ...process.env,
+      ...childEnv,
       TRADEWINK_API_KEY: "tw_setup_test_key",
     },
     stdio: "pipe",
@@ -221,11 +225,40 @@ for (const c of clients) {
 }
 assert(readme.includes("npx @tradewink/mcp setup"), "README has setup command");
 assert(readme.includes("TRADEWINK_API_KEY"), "README mentions API key env var");
+assert(readme.includes("https://tradewink-mcp.fly.dev/mcp"), "README default endpoint is the live Fly MCP hostname");
 assert(readme.includes("Available Tools"), "README has tools table");
+assert(readme.includes("PROVING_GROUND_TEMPLATE.md"), "README links the paper-proving template");
+
+// Public copy (docs/marketing/public-claims-registry.md, "MCP package and server
+// copy"): paper trading only, and no quote or price-history claims while the
+// hosted server keeps those tools unavailable.
+assert(readme.includes("place paper orders you confirm"), "README tagline says paper orders you confirm");
+assert(!/real-time quotes/i.test(readme), "README does not advertise real-time quotes");
+assert(!readme.includes("Get a quote for"), "README does not suggest quote prompts");
+assert(!/autonomous trading platform/i.test(readme), "README does not say autonomous trading platform");
+assert(!/execute trades/i.test(readme), "README does not say execute trades");
+assert(readme.includes("currently unavailable"), "README marks the quote and history tools unavailable");
+assert(!/autonomous|crypto|execute/i.test(pkg.description), "package description is paper-only");
+assert(!pkg.keywords.includes("crypto"), "package keywords do not include crypto");
+
+// The bridge and stdio server report the package version.
+const bridgeSource = readFileSync(join(ROOT, "src/index.ts"), "utf-8");
+const reportedVersions = [...bridgeSource.matchAll(/version: "([^"]+)"/g)].map((m) => m[1]);
+assert(
+  reportedVersions.length === 2 && reportedVersions.every((v) => v === pkg.version),
+  `bridge and server report version ${pkg.version}`,
+);
+const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf-8");
+assert(changelog.includes(`## ${pkg.version} `), `CHANGELOG has a ${pkg.version} entry`);
+
+const provingGroundTemplate = readFileSync(join(ROOT, "PROVING_GROUND_TEMPLATE.md"), "utf-8");
+assert(provingGroundTemplate.includes("explicit confirmation"), "template preserves explicit confirmation");
+assert(provingGroundTemplate.includes("Never authorize live or sandbox-broker orders"), "template excludes live and sandbox orders");
 
 // ---------------------------------------------------------------------------
 // Cleanup & summary
 // ---------------------------------------------------------------------------
 
 console.log(`\n\x1b[1mResults: ${passed} passed, ${failed} failed\x1b[0m\n`);
+rmSync(fixtureRoot, { recursive: true, force: true });
 process.exit(failed > 0 ? 1 : 0);
