@@ -166,6 +166,8 @@ The hosted server does not currently serve raw quotes, price history, market mov
 
 ## Configuration
 
+API-key and OAuth clients default to read access. Pass `--paper-trading` for paper orders and preference updates or resets. OAuth clients also grant the requested scope at sign-in. `--read-only` or `TRADEWINK_MCP_READ_ONLY=true` overrides that flag. Use distinct `--session` names to retain separate read and paper credentials.
+
 | Environment Variable | Required | Default | Description |
 |---------------------|----------|---------|-------------|
 | `TRADEWINK_API_KEY` | No | — | Skip the OAuth flow and use a manual API key (`tw_...`). Useful for headless CI. |

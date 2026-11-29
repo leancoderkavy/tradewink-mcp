@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { REMOTE_TOOLS, startMockTradewink } from "./mock-tradewink.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BRIDGE = join(ROOT, "dist", "index.js");
+const BRIDGE = join(ROOT, "bin", "cli.cjs");
 const BUNDLED = JSON.parse(readFileSync(join(ROOT, "src", "bundled-tools.json"), "utf-8"));
 const SIGN_IN_URL = /https?:\/\/\S+\/oauth\/authorize\?\S+/;
 

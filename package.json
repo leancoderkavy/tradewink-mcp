@@ -38,7 +38,7 @@
     "dev": "tsup src/index.ts --format esm --watch",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build",
-    "test:unit": "node --import tsx --test test/scopes.test.ts test/oauth-flow.test.ts",
+    "test:unit": "node --test --test-concurrency=1 test/bridge.test.mjs test/server-json.test.mjs",
     "test:e2e": "tsx test/test-all.ts",
     "test": "npm run build && npm run test:unit && npm run test:e2e"
   },

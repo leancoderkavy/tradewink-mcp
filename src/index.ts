@@ -459,7 +459,7 @@ class TradewinkOAuthProvider implements OAuthClientProvider {
 
   saveTokens(tokens: OAuthTokens): void {
     const granted = new Set((tokens.scope ?? "").split(/\s+/).filter(Boolean));
-    if (!granted.has("mcp:read") || granted.has("mcp:trade") !== paperTrading || granted.has("mcp")) {
+    if (!granted.has("mcp:read") || granted.has("mcp:trade") !== paperTrading || granted.size !== (paperTrading ? 2 : 1)) {
       throw new Error("The authorized scope differs from the requested Tradewink access. Sign in again.");
     }
     this.session.update((s) => void (s.tokens = tokens));
@@ -652,7 +652,7 @@ class RemoteBridge {
             // SDK discovery can supply every supported scope to dynamic registration.
             // Keep the bridge registration scoped to the same access as its consent URL.
             if (init?.method === "POST" && typeof body === "string" &&
-                new URL(input instanceof Request ? input.url : input.toString()).pathname === "/oauth/register") {
+                new URL(input instanceof Request ? input.url : input.toString()).pathname.endsWith("/register")) {
               const registration = JSON.parse(body);
               body = JSON.stringify({ ...registration, scope: requestedScope });
             }
@@ -789,7 +789,7 @@ async function main() {
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const params = { name: request.params.name, arguments: request.params.arguments };
     if (!paperTrading && tradeTools.has(params.name)) {
-      return toolError("Restart with --paper-trading and authorize paper trading to use this tool.");
+      return toolError("This tool requires --paper-trading with read-only mode disabled. OAuth users must grant paper-trading access.");
     }
     for (let attempt = 0; ; attempt++) {
       let client: Client;

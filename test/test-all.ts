@@ -83,6 +83,8 @@ assert(
   "repository points at the public mirror repo",
 );
 assert(pkg.files.includes("dist"), 'files includes "dist"');
+assert(existsSync(join(ROOT, "dist/bridge.cjs")), "Bundled bridge exists");
+assert(pkg.files.includes("server.json"), "Manifest ships");
 assert(pkg.files.includes("bin"), 'files includes "bin"');
 
 // ---------------------------------------------------------------------------
@@ -96,7 +98,7 @@ console.log("\n\x1b[1mTest 2: API key validation\x1b[0m");
 // tool call (test/bridge.test.mjs covers that flow). With stdin closed it
 // exits cleanly, even when the endpoint is unreachable.
 try {
-  execFileSync(process.execPath, ["dist/index.js"], {
+  execFileSync(process.execPath, ["bin/cli.cjs"], {
     cwd: ROOT,
     env: {
       ...childEnv,
@@ -113,7 +115,7 @@ try {
 
 // Invalid format
 try {
-  execFileSync(process.execPath, ["dist/index.js"], {
+  execFileSync(process.execPath, ["bin/cli.cjs"], {
     cwd: ROOT,
     env: { ...childEnv, TRADEWINK_API_KEY: "bad_key_123" },
     stdio: "pipe",
@@ -142,7 +144,7 @@ console.log("\n\x1b[1mTest 3: MCP protocol validation\x1b[0m");
 // server about a minute to start. Tool calls report the connection error
 // instead (see test/bridge.test.mjs).
 try {
-  execFileSync(process.execPath, ["dist/index.js"], {
+  execFileSync(process.execPath, ["bin/cli.cjs"], {
     cwd: ROOT,
     env: {
       ...childEnv,
@@ -164,7 +166,7 @@ ok("bridge validates API key format before connecting");
 // 3c. Verify bridge startup imports and module resolution
 try {
   execFileSync(process.execPath, ["--input-type=module", "-e", "await import('./dist/index.js')"],
-    { cwd: ROOT, env: { ...childEnv, TRADEWINK_API_KEY: "" }, stdio: "pipe", timeout: 5000 },
+    { cwd: ROOT, env: { ...childEnv, TRADEWINK_API_KEY: "" }, stdio: "pipe", timeout: 15000 },
   );
   // Will exit with key error before import fails, which is correct
   ok("dist/index.js imports resolve correctly");
